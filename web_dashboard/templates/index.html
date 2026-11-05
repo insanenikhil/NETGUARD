@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NETGUARD - Network Security Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>NETGUARD</h2>
+    <p class="tagline">Network Security System</p>
+
+    <nav>
+        <a class="active" href="#overview">Dashboard</a>
+        <a href="#monitoring">Monitoring</a>
+        <a href="#alerts">Threat Alerts</a>
+        <a href="#traffic">Network Traffic</a>
+        <a href="#forensics">Forensic Logs</a>
+    </nav>
+
+    <div class="sidebar-footer">
+        Intelligent Network Security
+        <br>Version 1.0
+    </div>
+</div>
+
+<main class="main-content">
+
+    <header>
+        <div>
+            <h1>Security Overview</h1>
+            <p>Monitor network activity and security events.</p>
+        </div>
+        <div class="status">
+            <span id="status-dot" class="status-dot"></span>
+            <span id="monitoring-status">Stopped</span>
+        </div>
+    </header>
+
+    <section id="monitoring" class="panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Network Monitoring</h2>
+                <p>Control real-time packet capture</p>
+            </div>
+        </div>
+
+        <div class="monitor-controls">
+            <div>
+                <label for="interface-select">Network Interface</label>
+                <select id="interface-select">
+                    <option value="">Loading interfaces...</option>
+                </select>
+            </div>
+
+            <div class="monitor-buttons">
+                <button id="start-btn" class="start-btn" onclick="startMonitoring()">
+                    Start Monitoring
+                </button>
+                <button id="stop-btn" class="stop-btn" onclick="stopMonitoring()" disabled>
+                    Stop Monitoring
+                </button>
+            </div>
+        </div>
+
+        <p id="monitor-message">Monitoring is currently stopped.</p>
+    </section>
+
+    <section id="overview" class="stats-grid">
+
+        <div class="stat-card">
+            <p>Packets Captured</p>
+            <h2 id="packets">0</h2>
+            <span>Total network packets</span>
+        </div>
+
+        <div class="stat-card">
+            <p>Threat Alerts</p>
+            <h2 id="alerts-count">0</h2>
+            <span>Recorded security events</span>
+        </div>
+
+        <div class="stat-card">
+            <p>High Risk Events</p>
+            <h2 id="high-risk">0</h2>
+            <span>Require attention</span>
+        </div>
+
+        <div class="stat-card">
+            <p>Network Flows</p>
+            <h2 id="flows">0</h2>
+            <span>Observed connections</span>
+        </div>
+
+    </section>
+
+    <section id="alerts" class="panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Recent Threat Alerts</h2>
+                <p>Security events detected by the system</p>
+            </div>
+            <span class="demo-label">RECORDED EVENTS</span>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Source IP</th>
+                        <th>Threat Type</th>
+                        <th>Risk Score</th>
+                        <th>Risk Level</th>
+                    </tr>
+                </thead>
+                <tbody id="alert-table">
+                    <tr>
+                        <td colspan="5">Loading alerts...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="traffic" class="panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Network Traffic</h2>
+                <p>Live network flow information</p>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Source IP</th>
+                        <th>Destination IP</th>
+                        <th>Protocol</th>
+                        <th>Packets</th>
+                        <th>Bytes</th>
+                        <th>Duration</th>
+                    </tr>
+                </thead>
+                <tbody id="flow-table">
+                    <tr>
+                        <td colspan="6">Waiting for network traffic...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="forensics" class="panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Forensic Log Integrity</h2>
+                <p>SHA-256 hash chain verification</p>
+            </div>
+            <span id="integrity-status" class="integrity-badge">
+                CHECKING...
+            </span>
+        </div>
+
+        <div class="integrity-details">
+            <div>
+                <p>Verification Method</p>
+                <h3>SHA-256 Hash Chain</h3>
+            </div>
+
+            <div>
+                <p>Verification Result</p>
+                <h3 id="integrity-result">Checking...</h3>
+            </div>
+
+            <div>
+                <p>Failed Line</p>
+                <h3 id="failed-line">—</h3>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        Intelligent Network Security &copy; 2026
+    </footer>
+
+</main>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+</body>
+</html>

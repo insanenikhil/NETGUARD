@@ -1,0 +1,24 @@
+# Python environment
+venv/
+__pycache__/
+*.py[cod]
+
+# Environment variables
+.env
+.env.*
+
+# Network captures and exports
+captures/
+exports/
+
+# Logs and forensic records
+logs/
+
+# Temporary and backup files
+*.backup
+*.bak
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store

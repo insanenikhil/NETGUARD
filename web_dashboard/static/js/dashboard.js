@@ -1,0 +1,231 @@
+
+async function loadStats() {
+    try {
+        const response = await fetch("/api/stats");
+        const data = await response.json();
+
+        document.getElementById("packets").textContent = data.packets;
+        document.getElementById("alerts-count").textContent = data.alerts;
+        document.getElementById("high-risk").textContent = data.high_risk;
+        document.getElementById("flows").textContent = data.flows;
+    } catch (error) {
+        console.error("Stats error:", error);
+    }
+}
+
+
+async function loadAlerts() {
+    try {
+        const response = await fetch("/api/alerts");
+        const alerts = await response.json();
+
+        const table = document.getElementById("alert-table");
+        table.innerHTML = "";
+
+        if (alerts.length === 0) {
+            table.innerHTML =
+                '<tr><td colspan="5">No alerts recorded.</td></tr>';
+            return;
+        }
+
+        alerts.forEach(alert => {
+            const row = document.createElement("tr");
+
+const formattedTime = alert.time
+    ? new Date(alert.time).toLocaleString()
+    : "Unknown";
+
+const values = [
+    formattedTime,
+    alert.source,
+    alert.type,
+    alert.score
+];
+            values.forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value ?? "—";
+                row.appendChild(cell);
+            });
+
+            const levelCell = document.createElement("td");
+            const badge = document.createElement("span");
+
+            const level = ["HIGH", "MEDIUM", "LOW"].includes(alert.level)
+                ? alert.level
+                : "";
+
+            badge.className = "risk " + level;
+            badge.textContent = alert.level || "UNKNOWN";
+
+            levelCell.appendChild(badge);
+            row.appendChild(levelCell);
+
+            table.appendChild(row);
+        });
+
+    } catch (error) {
+        console.error("Alerts error:", error);
+    }
+}
+
+
+async function loadFlows() {
+    try {
+        const response = await fetch("/api/flows");
+        const flows = await response.json();
+
+        const table = document.getElementById("flow-table");
+        table.innerHTML = "";
+
+        if (flows.length === 0) {
+            table.innerHTML =
+                '<tr><td colspan="6">Waiting for network traffic...</td></tr>';
+            return;
+        }
+
+        flows.forEach(flow => {
+            const row = document.createElement("tr");
+
+            [
+                flow.src_ip,
+                flow.dst_ip,
+                flow.protocol,
+                flow.packets,
+                flow.bytes,
+                flow.duration + " s"
+            ].forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value ?? "—";
+                row.appendChild(cell);
+            });
+
+            table.appendChild(row);
+        });
+    } catch (error) {
+        console.error("Flows error:", error);
+    }
+}
+
+async function loadIntegrity() {
+    try {
+        const response = await fetch("/api/integrity");
+        const data = await response.json();
+
+        const badge = document.getElementById("integrity-status");
+        badge.textContent = data.status;
+        badge.className = "integrity-badge " + data.status;
+
+        document.getElementById("integrity-result").textContent =
+            data.valid ? "Integrity Verified" : "Integrity Failed";
+
+        document.getElementById("failed-line").textContent =
+            data.valid ? "—" : data.failed_line;
+    } catch (error) {
+        console.error("Integrity error:", error);
+    }
+}
+
+async function loadInterfaces() {
+    try {
+        const response = await fetch("/api/interfaces");
+        const interfaces = await response.json();
+
+        const select = document.getElementById("interface-select");
+        select.innerHTML = "";
+
+        interfaces.forEach(interfaceName => {
+            const option = document.createElement("option");
+            option.value = interfaceName;
+            option.textContent = interfaceName;
+            select.appendChild(option);
+        });
+    } catch (error) {
+        console.error("Interface error:", error);
+    }
+}
+
+async function updateMonitoringStatus() {
+    try {
+        const response = await fetch("/api/status");
+        const data = await response.json();
+
+        const running = data.monitoring;
+
+        document.getElementById("monitoring-status").textContent =
+            running ? "Monitoring Active" : "Stopped";
+
+        document.getElementById("status-dot").className =
+            running ? "status-dot active" : "status-dot inactive";
+
+        document.getElementById("start-btn").disabled = running;
+        document.getElementById("stop-btn").disabled = !running;
+        document.getElementById("interface-select").disabled = running;
+
+        document.getElementById("monitor-message").textContent =
+            running ? "Live packet capture is running." :
+            "Monitoring is currently stopped.";
+    } catch (error) {
+        console.error("Status error:", error);
+    }
+}
+
+async function startMonitoring() {
+    const interfaceName =
+        document.getElementById("interface-select").value;
+
+    try {
+        const response = await fetch("/api/start", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ interface: interfaceName })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to start monitoring");
+        }
+
+        document.getElementById("monitor-message").textContent = data.status;
+        await updateMonitoringStatus();
+        await refreshDashboard();
+    } catch (error) {
+        document.getElementById("monitor-message").textContent =
+            "Error: " + error.message;
+    }
+}
+
+async function stopMonitoring() {
+    try {
+        const response = await fetch("/api/stop", {
+            method: "POST"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to stop monitoring");
+        }
+
+        document.getElementById("monitor-message").textContent = data.status;
+        await updateMonitoringStatus();
+    } catch (error) {
+        document.getElementById("monitor-message").textContent =
+            "Error: " + error.message;
+    }
+}
+
+async function refreshDashboard() {
+    await Promise.all([
+        loadStats(),
+        loadAlerts(),
+        loadFlows(),
+        loadIntegrity(),
+        updateMonitoringStatus()
+    ]);
+}
+
+loadInterfaces();
+refreshDashboard();
+
+setInterval(refreshDashboard, 3000);
